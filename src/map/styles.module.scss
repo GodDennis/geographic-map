@@ -1,0 +1,90 @@
+.mapHeader {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 20px;
+}
+.mapContainer {
+  // width: calc(100% - 20px);
+  height: 90vh;
+  border: 1px solid #fff;
+  margin: 0 auto;
+}
+.map {
+  width: 100%;
+  height: 100%;
+
+  // Дефолтные значения CSS переменных (переопределяются в JS при зуме)
+  --stroke-width: 0.5px;
+  --stroke-width-hover: 2px;
+  --stroke-width-selected: 2px;
+}
+
+// ФО можно навести (уровень страны)
+.foHoverable {
+  cursor: pointer;
+
+  &:hover > path {
+    fill: #34d399;
+  }
+}
+
+// Выбранный ФО
+.selectedFo {
+  & > path {
+    fill: #93c5fd;
+  }
+}
+
+// === OVERLAY СЛОЙ (поверх всего) ===
+.overlayLayer {
+  pointer-events: none;
+}
+
+// Обводка выбранного ФО
+.foOverlay {
+  fill: none;
+  stroke: #3b82f6;
+  stroke-width: var(--stroke-width-selected);
+  stroke-linejoin: round;
+}
+
+// Обводка выбранного региона
+.regionOverlay {
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: calc(var(--stroke-width-selected) * 1.5);
+  stroke-linejoin: round;
+}
+
+// Регион - базовые стили
+
+.region {
+  fill: #fff;
+  stroke: #374151;
+  stroke-width: var(--stroke-width);
+  transition:
+    fill 0.2s ease,
+    stroke 0.2s ease;
+}
+
+.disabledRegion {
+  stroke: #d7dadf;
+  shape-rendering: geometricPrecision;
+}
+
+// Регион можно навести (ФО выбран)
+.regionHoverable {
+  cursor: pointer;
+
+  &:hover {
+    fill: #34d399;
+  }
+}
+
+// Выбранный регион
+.selectedRegion {
+  fill: #f87171 !important;
+}
