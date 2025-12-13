@@ -98,12 +98,11 @@ export default function Map() {
       // const response = await fetch('/src/data/geo3.topojson')
       const response = await fetch('/src/data/data-final.topojson')
       const topology = await response.json()
-      console.log(topology)
       setDistricts(processTopologyData(topology, pathGenerator))
     }
     fetchTopology()
   }, [])
-
+console.log(districts)
   const svgRef = useRef<SVGSVGElement>(null) // ref на SVG элемент
 
   // сохраняет инстанс D3 zoom между рендерами, чтобы не пересоздавать его при каждом рендере
