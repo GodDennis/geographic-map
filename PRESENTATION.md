@@ -1,6 +1,7 @@
 # Интерактивная карта России на React + D3.js
 
 ## 📋 Оглавление
+
 1. [Обзор проекта](#обзор-проекта)
 2. [Стек технологий](#стек-технологий)
 3. [Структура данных](#структура-данных)
@@ -17,10 +18,12 @@
 ## Обзор проекта
 
 Интерактивная карта России с иерархической навигацией:
+
 - **Уровень 1:** Федеральные округа (ФО)
 - **Уровень 2:** Регионы внутри ФО
 
 **Функциональность:**
+
 - Плавный зум и панорамирование
 - Анимированный переход при выборе ФО/региона
 - Адаптивная ширина обводок при зуме
@@ -30,13 +33,13 @@
 
 ## Стек технологий
 
-| Технология | Назначение |
-|------------|------------|
-| React 19 | UI фреймворк |
-| TypeScript | Типизация |
-| D3.js | Картографические проекции, zoom behavior |
-| TopoJSON | Формат географических данных |
-| CSS Modules + SCSS | Стилизация |
+| Технология         | Назначение                               |
+| ------------------ | ---------------------------------------- |
+| React 19           | UI фреймворк                             |
+| TypeScript         | Типизация                                |
+| D3.js              | Картографические проекции, zoom behavior |
+| TopoJSON           | Формат географических данных             |
+| CSS Modules + SCSS | Стилизация                               |
 
 ---
 
@@ -47,15 +50,15 @@
 ```typescript
 // Данные одного региона
 interface PathData {
-  d: string           // SVG path (d attribute)
+  d: string // SVG path (d attribute)
   id: number | string // Уникальный ID региона
-  name: string        // Название региона
+  name: string // Название региона
 }
 
 // Данные федерального округа
 interface DistrictData {
-  fo_id: number       // ID федерального округа
-  fo_name: string     // Название ФО
+  fo_id: number // ID федерального округа
+  fo_name: string // Название ФО
   regions: PathData[] // Массив регионов
 }
 
@@ -88,24 +91,24 @@ districts: DistrictData[]
 
 ```typescript
 const projection = d3
-  .geoAlbers()                    // Коническая равновеликая проекция
-  .rotate([-100, 0])              // Поворот глобуса (центрирование России)
-  .center([-10, 65])              // Географический центр карты [долгота, широта]
-  .parallels([52, 64])            // Стандартные параллели (минимум искажений)
-  .scale(700)                     // Масштаб проекции
-  .translate([width / 2, height / 2])  // Центр SVG в пикселях
+  .geoAlbers() // Коническая равновеликая проекция
+  .rotate([-100, 0]) // Поворот глобуса (центрирование России)
+  .center([-10, 65]) // Географический центр карты [долгота, широта]
+  .parallels([52, 64]) // Стандартные параллели (минимум искажений)
+  .scale(700) // Масштаб проекции
+  .translate([width / 2, height / 2]) // Центр SVG в пикселях
 ```
 
 ### Что делает каждый параметр:
 
-| Метод | Описание |
-|-------|----------|
-| `geoAlbers()` | Коническая проекция — минимум искажений для средних широт |
-| `rotate([-100, 0])` | Поворачивает глобус, чтобы Россия была в центре |
-| `center([-10, 65])` | Географическая точка в центре карты |
-| `parallels([52, 64])` | Широты с минимальными искажениями (52°-64° — Россия) |
-| `scale(700)` | Масштаб отображения |
-| `translate([500, 350])` | Куда поместить центр в SVG (пиксели) |
+| Метод                   | Описание                                                  |
+| ----------------------- | --------------------------------------------------------- |
+| `geoAlbers()`           | Коническая проекция — минимум искажений для средних широт |
+| `rotate([-100, 0])`     | Поворачивает глобус, чтобы Россия была в центре           |
+| `center([-10, 65])`     | Географическая точка в центре карты                       |
+| `parallels([52, 64])`   | Широты с минимальными искажениями (52°-64° — Россия)      |
+| `scale(700)`            | Масштаб отображения                                       |
+| `translate([500, 350])` | Куда поместить центр в SVG (пиксели)                      |
 
 ### Генератор путей
 
@@ -155,7 +158,7 @@ const processTopologyData = (
         if (!feature) return null
 
         return {
-          d: pathGenerator(feature) || '',  // SVG path
+          d: pathGenerator(feature) || '', // SVG path
           id: feature.properties?.id || '',
           name: feature.properties?.name || '',
         }
@@ -183,17 +186,17 @@ useEffect(() => {
 
   const zoom = d3
     .zoom<SVGSVGElement, unknown>()
-    .scaleExtent([0.5, 10])           // Диапазон зума: 0.5x — 10x
+    .scaleExtent([0.5, 10]) // Диапазон зума: 0.5x — 10x
     .on('zoom', (event) => {
       const { x, y, k } = event.transform
-      setTransform({ x, y, k })        // Синхронизация с React state
+      setTransform({ x, y, k }) // Синхронизация с React state
     })
 
-  zoomRef.current = zoom               // Сохраняем для программного управления
-  svg.call(zoom)                       // Привязываем к SVG
+  zoomRef.current = zoom // Сохраняем для программного управления
+  svg.call(zoom) // Привязываем к SVG
 
   return () => {
-    svg.on('.zoom', null)              // Cleanup
+    svg.on('.zoom', null) // Cleanup
   }
 }, [])
 ```
@@ -208,71 +211,80 @@ const resetZoom = useCallback(() => {
 
   svg
     .transition()
-    .duration(700)                      // Анимация 700мс
-    .ease(d3.easeCubicInOut)            // Плавное ускорение/замедление
-    .call(zoomRef.current.transform, d3.zoomIdentity)  // {x: 0, y: 0, k: 1}
+    .duration(700) // Анимация 700мс
+    .ease(d3.easeCubicInOut) // Плавное ускорение/замедление
+    .call(zoomRef.current.transform, d3.zoomIdentity) // {x: 0, y: 0, k: 1}
 }, [])
 ```
 
 ### Зум к элементу
 
 ```typescript
-const zoomToElement = useCallback((element: SVGGraphicsElement, padding = 0.1) => {
-  if (!svgRef.current || !zoomRef.current) return
+const zoomToElement = useCallback(
+  (element: SVGGraphicsElement, padding = 0.1) => {
+    if (!svgRef.current || !zoomRef.current) return
 
-  const svg = d3.select(svgRef.current)
-  const bbox = element.getBBox()        // Bounding box элемента
+    const svg = d3.select(svgRef.current)
+    const bbox = element.getBBox() // Bounding box элемента
 
-  // Добавляем отступы
-  const paddingX = bbox.width * padding
-  const paddingY = bbox.height * padding
+    // Добавляем отступы
+    const paddingX = bbox.width * padding
+    const paddingY = bbox.height * padding
 
-  const x0 = bbox.x - paddingX
-  const y0 = bbox.y - paddingY
-  const x1 = bbox.x + bbox.width + paddingX
-  const y1 = bbox.y + bbox.height + paddingY
+    const x0 = bbox.x - paddingX
+    const y0 = bbox.y - paddingY
+    const x1 = bbox.x + bbox.width + paddingX
+    const y1 = bbox.y + bbox.height + paddingY
 
-  // Вычисляем масштаб
-  const scale = Math.min(
-    width / (x1 - x0),
-    height / (y1 - y0),
-    6  // Максимальный зум
-  )
+    // Вычисляем масштаб
+    const scale = Math.min(
+      width / (x1 - x0),
+      height / (y1 - y0),
+      6, // Максимальный зум
+    )
 
-  // Вычисляем смещение для центрирования
-  const translateX = width / 2 - (scale * (x0 + x1)) / 2
-  const translateY = height / 2 - (scale * (y0 + y1)) / 2
+    // Вычисляем смещение для центрирования
+    const translateX = width / 2 - (scale * (x0 + x1)) / 2
+    const translateY = height / 2 - (scale * (y0 + y1)) / 2
 
-  const newTransform = d3.zoomIdentity
-    .translate(translateX, translateY)
-    .scale(scale)
+    const newTransform = d3.zoomIdentity
+      .translate(translateX, translateY)
+      .scale(scale)
 
-  svg
-    .transition()
-    .duration(700)
-    .ease(d3.easeCubicInOut)
-    .call(zoomRef.current.transform, newTransform)
-}, [])
+    svg
+      .transition()
+      .duration(700)
+      .ease(d3.easeCubicInOut)
+      .call(zoomRef.current.transform, newTransform)
+  },
+  [],
+)
 ```
 
 ### Зум к ФО и региону
 
 ```typescript
-const zoomToFo = useCallback((foId: string | number) => {
-  const foElement = svgRef.current?.querySelector(
-    `[data-fo-id="${foId}"]`
-  ) as SVGGraphicsElement | null
+const zoomToFo = useCallback(
+  (foId: string | number) => {
+    const foElement = svgRef.current?.querySelector(
+      `[data-fo-id="${foId}"]`,
+    ) as SVGGraphicsElement | null
 
-  if (foElement) zoomToElement(foElement, 0.15)
-}, [zoomToElement])
+    if (foElement) zoomToElement(foElement, 0.15)
+  },
+  [zoomToElement],
+)
 
-const zoomToRegion = useCallback((regionId: string | number) => {
-  const regionElement = svgRef.current?.querySelector(
-    `[data-region-id="${regionId}"]`
-  ) as SVGGraphicsElement | null
+const zoomToRegion = useCallback(
+  (regionId: string | number) => {
+    const regionElement = svgRef.current?.querySelector(
+      `[data-region-id="${regionId}"]`,
+    ) as SVGGraphicsElement | null
 
-  if (regionElement) zoomToElement(regionElement, 0.3)
-}, [zoomToElement])
+    if (regionElement) zoomToElement(regionElement, 0.3)
+  },
+  [zoomToElement],
+)
 ```
 
 ---
@@ -282,25 +294,34 @@ const zoomToRegion = useCallback((regionId: string | number) => {
 ### Обработчики кликов
 
 ```typescript
-const reset = useCallback((e: MouseEvent<SVGSVGElement>) => {
-  // Сброс только при клике на пустую область SVG
-  if (e.target === e.currentTarget) {
-    setSelectedFo(null)
-    setSelectedRegion(null)
-    resetZoom()
-  }
-}, [resetZoom])
+const reset = useCallback(
+  (e: MouseEvent<SVGSVGElement>) => {
+    // Сброс только при клике на пустую область SVG
+    if (e.target === e.currentTarget) {
+      setSelectedFo(null)
+      setSelectedRegion(null)
+      resetZoom()
+    }
+  },
+  [resetZoom],
+)
 
-const onFoClick = useCallback((foId: string | number, foName: string | null) => {
-  setSelectedFo({ id: foId, name: foName })
-  setSelectedRegion(null)  // Сбрасываем выбор региона
-  zoomToFo(foId)
-}, [zoomToFo])
+const onFoClick = useCallback(
+  (foId: string | number, foName: string | null) => {
+    setSelectedFo({ id: foId, name: foName })
+    setSelectedRegion(null) // Сбрасываем выбор региона
+    zoomToFo(foId)
+  },
+  [zoomToFo],
+)
 
-const onRegionClick = useCallback((regionId: string | number, regionName: string | null) => {
-  setSelectedRegion({ id: regionId, name: regionName })
-  zoomToRegion(regionId)
-}, [zoomToRegion])
+const onRegionClick = useCallback(
+  (regionId: string | number, regionName: string | null) => {
+    setSelectedRegion({ id: regionId, name: regionName })
+    zoomToRegion(regionId)
+  },
+  [zoomToRegion],
+)
 ```
 
 ### Логика hover-состояний
@@ -309,10 +330,10 @@ const onRegionClick = useCallback((regionId: string | number, regionName: string
 const federalRender = () =>
   districts?.map((district) => {
     const isThisFoSelected = selectedFo?.id === district.fo_id
-    
+
     // Hover на ФО работает для всех НЕвыбранных ФО
     const canHoverFo = !isThisFoSelected
-    
+
     // Hover на регионы только внутри выбранного ФО
     const canHoverRegions = isThisFoSelected
 
@@ -344,9 +365,11 @@ const federalRender = () =>
 ## Overlay система для выделения
 
 ### Проблема
+
 SVG рендерит элементы в порядке DOM — stroke одного элемента перекрывает stroke соседнего.
 
 ### Решение
+
 Отдельный слой для обводок поверх всех элементов.
 
 ```typescript
@@ -354,13 +377,14 @@ const overlayPaths = useMemo(() => {
   if (!districts) return { foPaths: [], regionPath: null }
 
   const selectedDistrict = districts.find((d) => d.fo_id === selectedFo?.id)
-  
+
   // Все paths выбранного ФО
   const foPaths = selectedDistrict?.regions.map((r) => r.d) ?? []
-  
+
   // Path выбранного региона
-  const regionPath = selectedDistrict?.regions
-    .find((r) => r.id === selectedRegion?.id)?.d ?? null
+  const regionPath =
+    selectedDistrict?.regions.find((r) => r.id === selectedRegion?.id)?.d ??
+    null
 
   return { foPaths, regionPath }
 }, [districts, selectedFo?.id, selectedRegion?.id])
@@ -374,7 +398,7 @@ const overlayRender = () => (
     className={styles.overlayLayer}
     transform={`translate(${transform.x}, ${transform.y}) scale(${transform.k})`}
     pointerEvents="none">  {/* Не перехватывает клики */}
-    
+
     {/* Обводка выбранного ФО */}
     {overlayPaths.foPaths.map((d, i) => (
       <path key={`fo-overlay-${i}`} d={d} className={styles.foOverlay} />
@@ -397,15 +421,15 @@ const overlayRender = () => (
 
 .foOverlay {
   fill: none;
-  stroke: #3b82f6;                          // Синяя обводка ФО
+  stroke: #3b82f6; // Синяя обводка ФО
   stroke-width: var(--stroke-width-selected);
   stroke-linejoin: round;
 }
 
 .regionOverlay {
   fill: none;
-  stroke: #dc2626;                          // Красная обводка региона
-  stroke-width: calc(var(--stroke-width-selected) * 1.5);  // Толще
+  stroke: #dc2626; // Красная обводка региона
+  stroke-width: calc(var(--stroke-width-selected) * 1.5); // Толще
   stroke-linejoin: round;
 }
 ```
@@ -441,17 +465,17 @@ export const Federal = memo(
 // RegionPath.tsx
 export const RegionPath = memo((props: Props) => {
   const { regionId, regionName, onClick, isClickable, ...rest } = props
-  
+
   const handleRegionClick = useCallback(() => {
     if (!isClickable) return
     onClick(regionId, regionName)
   }, [isClickable, onClick, regionId, regionName])
 
   return (
-    <path 
-      data-region-id={regionId} 
-      onClick={handleRegionClick} 
-      {...rest} 
+    <path
+      data-region-id={regionId}
+      onClick={handleRegionClick}
+      {...rest}
     />
   )
 })
@@ -491,22 +515,22 @@ export const RegionPath = memo((props: Props) => {
 }
 
 .region {
-  stroke-width: var(--stroke-width);        // Адаптируется к зуму
+  stroke-width: var(--stroke-width); // Адаптируется к зуму
 }
 
 .regionHoverable:hover {
-  stroke-width: var(--stroke-width-hover);  // Толще при наведении
+  stroke-width: var(--stroke-width-hover); // Толще при наведении
 }
 ```
 
 ### Как это работает
 
-| Зум (k) | --stroke-width | Визуально |
-|---------|----------------|-----------|
-| 1 (100%) | 1px | Обычная толщина |
-| 2 (200%) | 0.5px | Тоньше, но визуально такая же |
-| 4 (400%) | 0.25px | Ещё тоньше |
-| 0.5 (50%) | 2px | Толще |
+| Зум (k)   | --stroke-width | Визуально                     |
+| --------- | -------------- | ----------------------------- |
+| 1 (100%)  | 1px            | Обычная толщина               |
+| 2 (200%)  | 0.5px          | Тоньше, но визуально такая же |
+| 4 (400%)  | 0.25px         | Ещё тоньше                    |
+| 0.5 (50%) | 2px            | Толще                         |
 
 ---
 
@@ -547,4 +571,3 @@ export const RegionPath = memo((props: Props) => {
 - [ ] WebGL рендеринг для больших данных
 - [ ] Кэширование SVG paths
 - [ ] Server-side rendering
-

@@ -76,23 +76,13 @@ export default function Map() {
               type: 'GeometryCollection',
               geometries: [region],
             }) as any
-
             const feature = geoFeature?.features?.[0] || null
             if (!feature) return null
-
-            // Объединяем свойства региона с информацией об округе
-            feature.properties = {
-              ...feature.properties,
-              ...region.properties,
-              districtId: district.fo_id,
-              districtName: district.fo_name,
-            }
 
             return {
               d: pathGenerator(feature) || '',
               id: feature.properties?.id || '',
-              name:
-                feature.properties?.name || feature.properties?.NL_NAME_1 || '',
+              name: feature.properties?.name || '',
             }
           })
           .filter(
@@ -107,6 +97,7 @@ export default function Map() {
     const fetchTopology = async () => {
       const response = await fetch('/src/data/geo3.topojson')
       const topology = await response.json()
+      console.log(topology)
       setDistricts(processTopologyData(topology, pathGenerator))
     }
     fetchTopology()
