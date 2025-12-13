@@ -95,7 +95,8 @@ export default function Map() {
   // Загрузка топологии из topojson
   useEffect(() => {
     const fetchTopology = async () => {
-      const response = await fetch('/src/data/geo3.topojson')
+      // const response = await fetch('/src/data/geo3.topojson')
+      const response = await fetch('/src/data/data-final.topojson')
       const topology = await response.json()
       console.log(topology)
       setDistricts(processTopologyData(topology, pathGenerator))
